@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ドキドキ♡理由の論理空間</title>
-<meta name="claude:search" content="哲学系女子と恋をするブラウザ恋愛シミュレーションゲーム（ギャルゲー・ノベルゲーム）。セラーズ系、ブランダム系、マクダウェル系、ウィトゲンシュタイン系の4人のヒロインから1人を選び、会話の選択肢で好感度を上げてエンディングを目指す。エンディング図鑑もある。パステルピンクの画面に、アニメ調の立ち絵とメッセージウィンドウがある。">
+<link rel="artifact-thumbnail" href="thumb.png">
+<meta name="claude:search" content="哲学系女子と恋をするブラウザ恋愛シミュレーションゲーム（ギャルゲー・ノベルゲーム）。セラーズ系、ブランダム系、マクダウェル系、ウィトゲンシュタイン系の4人のヒロインから1人を選び、会話の選択肢で好感度を上げてエンディングを目指す。エンディング図鑑と自動セーブ（つづきから）もある。パステルピンクの画面に、アニメ調の立ち絵とメッセージウィンドウがある。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -34,6 +35,10 @@ button:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
 .card em{display:block;font-style:normal;font-size:12px;margin-top:8px;color:var(--deep);letter-spacing:1px}
 .note{font-size:13px;opacity:.75;margin-top:18px;text-align:center}
 .wide{grid-column:1/-1}
+.contlist{display:grid;gap:10px;margin:6px 0 24px}
+.cont{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;justify-content:space-between;text-align:left;background:var(--pink);color:#fff;border:0;border-radius:18px;padding:14px 18px;min-height:52px;box-shadow:0 5px 0 var(--deep)}
+.cont b{font-size:17px}.cont span{font-size:14px;opacity:.95}
+.cont:hover{filter:brightness(1.05)}
 .sec{font:400 clamp(24px,5vw,32px)/1.2 "Mochiy Pop One",sans-serif;color:var(--pink);margin:36px 0 4px}
 .card.locked{opacity:.6;cursor:not-allowed}.card.locked img{filter:grayscale(1) brightness(1.1) blur(2px)}.card.locked:hover{transform:none}
 .quad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;border-radius:16px;overflow:hidden}
@@ -46,11 +51,12 @@ button:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
 <section id="title" class="screen on">
   <h1><small>哲学系女子と恋をする</small>ドキドキ♡<br>理由の論理空間</h1>
   <p>4月、私立ピッツバーグ学園に転校してきたあなた。この学園の女子は、なぜか全員が自分の信念を正当化したがる。誰と、理由を与えあう3年間を過ごしますか？</p>
+  <div id="cont"></div>
   <div class="cast" id="cast"></div>
   <h2 class="sec">後日談</h2>
   <p class="note" style="margin-top:0">各ヒロインのTRUE ENDを見ると、その子の後日談が開きます。4人全員分そろうと、最終話も。</p>
   <div class="cast" id="eps"></div>
-  <p class="note">それらしく聞こえるけれど別の哲学者の立場、という引っかけ選択肢があります。エンディングは各ヒロイン3種類、4人全員が登場する夏合宿編は6種類。</p>
+  <p class="note">進行状況は話の区切りごとに、このブラウザへ自動で保存されます。途中でやめても「つづきから」で再開できます。<br>それらしく聞こえるけれど別の哲学者の立場、という引っかけ選択肢があります。エンディングは各ヒロイン3種類、4人全員が登場する夏合宿編は6種類。</p>
 </section>
 
 <style>
@@ -480,7 +486,14 @@ const NEG={sellars:'angry',brandom:'angry',mcdowell:'sad',witt:'sad'};
 const SHORT={sellars:'瀬良',brandom:'武蘭',mcdowell:'真久',witt:'井戸'},INI={sellars:'瀬',brandom:'武',mcdowell:'真',witt:'井'};
 for(const id of IDS)for(const m of ['','-joy','-sad','-angry']){const i=new Image();i.src=`img/${id}${m}.jpg`}
 const show=id=>{for(const s of document.querySelectorAll('.screen'))s.classList.toggle('on',s.id===id);window.scrollTo(0,0)};
-const store={get(){try{return JSON.parse(localStorage.getItem('doki-ends')||'{}')}catch(e){return{}}},set(v){try{localStorage.setItem('doki-ends',JSON.stringify(v))}catch(e){}}};
+/* セーブ：このブラウザ（localStorage）に保存 */
+const ST=(()=>{let v={};try{v=JSON.parse(localStorage.getItem('doki-save')||'null')||{}}catch(e){}
+  if(!v.ends){try{v.ends=JSON.parse(localStorage.getItem('doki-ends')||'{}')}catch(e){v.ends={}}}
+  v.saves=v.saves||{};return v})();
+function persist(){
+  try{localStorage.setItem('doki-save',JSON.stringify(ST))}catch(e){}
+}
+const store={get:()=>ST.ends,set:()=>persist()};
 const quad=m=>`<div class="quad">${IDS.map(id=>face(byId(id),m)).join('')}</div>`;
 
 function renderCast(){
@@ -498,12 +511,19 @@ function renderEps(){
     const lock=e.group?'4人全員のTRUE ENDで解放':'TRUE ENDで解放';
     return `<button class="card${e.group?' wide':''}${open?'':' locked'}" data-i="${i}" ${open?'':'disabled'}>${pic}<i>${e.group?'最終後日談':'後日談'}</i><b>${open?e.sub:'？？？'}</b><small>${e.group?'4人全員':e.name}</small><em>${open?(done?'クリア済み ♥':'解放中・全3話'):lock}</em></button>`}).join('');
 }
-renderCast();renderEps();
+function renderCont(){
+  const all=[...H,...EP],rows=Object.entries(ST.saves).filter(([k,v])=>v&&!v.done).map(([k,v])=>{const h=all.find(x=>x.id===k);if(!h||!h.scenes[v.sc])return '';
+    return `<button class="cont" data-k="${k}"><b>${h.epi?(h.group?'最終後日談':'後日談：'+h.name):h.name}</b><span>第${v.sc+1}話「${h.scenes[v.sc].place}」から</span></button>`}).join('');
+  $('cont').innerHTML=rows?`<h2 class="sec">つづきから</h2><div class="contlist">${rows}</div>`:'';
+}
+function refresh(){renderCont();renderCast();renderEps()}
+refresh();
+$('cont').addEventListener('click',e=>{const b=e.target.closest('.cont');if(!b)return;const k=b.dataset.k;start([...H,...EP].find(x=>x.id===k),ST.saves[k])});
 $('cast').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)start(H[+c.dataset.i])});
 $('eps').addEventListener('click',e=>{const c=e.target.closest('.card');if(c&&!c.disabled)start(EP[+c.dataset.i])});
 
 let S=null,typing=null,shown='';
-function start(h){S={h,sc:0,q:[],score:0,aff:{sellars:0,brandom:0,mcdowell:0,witt:0},picks:[],wait:false,replied:false,mood:'neutral'};show('game');loadScene()}
+function start(h,sv){S={h,sc:sv?sv.sc:0,q:[],score:sv?sv.score||0:0,aff:Object.assign({sellars:0,brandom:0,mcdowell:0,witt:0},sv&&sv.aff),picks:[],wait:false,replied:false,mood:'neutral'};show('game');loadScene()}
 function loadScene(){
   const s=S.h.scenes[S.sc];
   $('bg').style.background=s.bg;$('place').textContent=s.place;
@@ -512,6 +532,7 @@ function loadScene(){
   if(S.h.group){const f=s.lines.find(l=>typeof l[0]==='string');if(f)setFace(byId(f[0]),'neutral');else $('sprite').innerHTML=''}
   else setFace(S.h,'neutral');
   meter();
+  ST.saves[S.h.id]={sc:S.sc,score:S.score,aff:{...S.aff},t:Date.now()};persist();
   S.q=s.lines.slice();S.wait=false;S.replied=false;$('choices').innerHTML='';advance();
 }
 function meter(){
@@ -573,7 +594,7 @@ function ending(){
     port=face(S.h,k==='good'?'joy':k==='bad'?'sad':'');
     log=`${S.h.name}の好感度 ${S.score}/${max}`;
   }
-  got[S.h.id]=[...new Set([...(got[S.h.id]||[]),k])];store.set(got);renderCast();renderEps();
+  got[S.h.id]=[...new Set([...(got[S.h.id]||[]),k])];ST.saves[S.h.id]={done:true,t:Date.now()};persist();refresh();
   const total=S.h.epi?1:S.h.group?Object.keys(S.h.end).length:3;
   $('stamp').textContent=stamp;$('eport').innerHTML=port;$('etitle').textContent=t;$('etext').textContent=x;
   $('log').textContent=`${log}　（エンディング ${got[S.h.id].length}/${total} 解放）`;
@@ -582,9 +603,9 @@ function ending(){
 $('stage').addEventListener('click',advance);$('box').addEventListener('click',advance);
 document.addEventListener('keydown',e=>{
   if($('game').classList.contains('on')&&(e.key==='Enter'||e.key===' ')&&!e.target.closest('#choices,.bar')){e.preventDefault();advance()}});
-$('back').addEventListener('click',e=>{e.stopPropagation();clearInterval(typing);show('title')});
+$('back').addEventListener('click',e=>{e.stopPropagation();clearInterval(typing);refresh();show('title')});
 $('retry').addEventListener('click',()=>start(S.h));
-$('totitle').addEventListener('click',()=>show('title'));
+$('totitle').addEventListener('click',()=>{refresh();show('title')});
 }
 </script>
 </body>
