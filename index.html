@@ -33,6 +33,13 @@ button:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
 .card span{display:block;font-size:14px;margin-top:6px}
 .card em{display:block;font-style:normal;font-size:12px;margin-top:8px;color:var(--deep);letter-spacing:1px}
 .note{font-size:13px;opacity:.75;margin-top:18px;text-align:center}
+.wide{grid-column:1/-1}
+.sec{font:400 clamp(24px,5vw,32px)/1.2 "Mochiy Pop One",sans-serif;color:var(--pink);margin:36px 0 4px}
+.card.locked{opacity:.6;cursor:not-allowed}.card.locked img{filter:grayscale(1) brightness(1.1) blur(2px)}.card.locked:hover{transform:none}
+.quad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;border-radius:16px;overflow:hidden}
+.quad img{aspect-ratio:348/368;border-radius:0!important;height:auto;width:100%;object-fit:cover;display:block}
+#end .portrait .quad{grid-template-columns:1fr 1fr;border:5px solid #fff;border-radius:22px;box-shadow:0 8px 0 var(--sub)}
+#end .portrait .quad img{border:0;box-shadow:none}
 @media(max-width:600px){.cast{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{padding:6px 6px 10px;border-radius:18px}.card b{font-size:16px}.card i{font-size:11.5px;white-space:nowrap}.card small{font-size:12px}.card span{font-size:12.5px;line-height:1.45}#title{padding-top:8px}#title p{font-size:15px}}
 </style>
 <div id="app">
@@ -40,7 +47,10 @@ button:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
   <h1><small>哲学系女子と恋をする</small>ドキドキ♡<br>理由の論理空間</h1>
   <p>4月、私立ピッツバーグ学園に転校してきたあなた。この学園の女子は、なぜか全員が自分の信念を正当化したがる。誰と、理由を与えあう3年間を過ごしますか？</p>
   <div class="cast" id="cast"></div>
-  <p class="note">それらしく聞こえるけれど別の哲学者の立場、という引っかけ選択肢があります。エンディングは各ヒロイン3種類。</p>
+  <h2 class="sec">後日談</h2>
+  <p class="note" style="margin-top:0">各ヒロインのTRUE ENDを見ると、その子の後日談が開きます。4人全員分そろうと、最終話も。</p>
+  <div class="cast" id="eps"></div>
+  <p class="note">それらしく聞こえるけれど別の哲学者の立場、という引っかけ選択肢があります。エンディングは各ヒロイン3種類、4人全員が登場する夏合宿編は6種類。</p>
 </section>
 
 <style>
@@ -59,6 +69,8 @@ button:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
 .heart{position:absolute;color:var(--pink);font-size:28px;animation:up 1.4s forwards;pointer-events:none}
 @keyframes up{to{transform:translateY(-140px) scale(1.6);opacity:0}}
 .box{position:relative;margin-top:-70px;margin-inline:10px;background:var(--win);border:3px solid var(--pink);border-radius:20px;padding:22px 20px 16px;min-height:140px;box-shadow:0 6px 0 var(--sub);z-index:2}
+#meter.gm{font-size:14px;letter-spacing:0}
+#place{max-width:52%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #who{position:absolute;top:-18px;left:18px;background:var(--pink);color:#fff;border-radius:12px;padding:3px 16px;font-weight:700}
 #who.c{background:#e0a400}
 #who:empty{display:none}
@@ -105,6 +117,7 @@ button:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
 #game .stage{border-radius:18px;border-width:3px}
 #place{font-size:12px;padding:3px 10px;top:8px;left:8px}
 #meter{font-size:14px;padding:3px 10px;top:8px;right:8px;letter-spacing:1px}
+#meter.gm{font-size:12px;letter-spacing:0;padding:3px 8px}
 #sprite{top:40px;bottom:56px}
 .box{margin-top:-46px;margin-inline:4px;padding:18px 14px 30px;min-height:118px;border-radius:16px}
 #who{font-size:14px;top:-15px;left:12px}
@@ -259,37 +272,257 @@ opts:[['何も言わずに、手を握る',2,'……語りえないものは、�
 end:{good:['TRUE END「梯子を捨てて」','「ここまで登ってきたら、もう梯子はいらないね」 彼女は、初めて声を出して笑った。'],normal:['NORMAL END「沈黙のつづき」','「……また、屋上で」 それだけ言って、彼女は階段を降りていった。'],bad:['BAD END「語りえぬもの」','「語りえぬものについては、沈黙しなければならない」 それきり、彼女は何も言わなかった。']}}
 ];
 
+/* ---------- ヒロイン同士の交流シーン（各ルートに追加） ---------- */
+const ADD={
+sellars:[
+[2,{place:'図書室・読書会',bg:'linear-gradient(#f6e7c8,#e8c99a)',
+lines:[[1,'図書室に、手帳を持った生徒会書記がやってきた。'],['brandom','瀬良さん、EPMの読書会しよう！ セラーズは推論主義の元祖だからね。概念を把握するとは、推論を把握すること！'],[0,'……元祖扱いはいいけど、あなたはいつも推論のところしか読まない。'],[0,'ねえ、あなた。言葉の意味って、推論だけで決まると思う？']],
+opts:[['推論だけで決まる。観察も行為も関係ない',0,[[0,'それじゃ言葉が世界に触れないじゃない。推子の悪いところだけ真似しないで','angry'],['brandom','ちょっと！ 私だって知覚と行為は扱ってるよ！','angry']]],
+['推論が中心だけど、知覚から言葉に入る手番と、言葉から行為に出る手番も、ゲームには要ると思う',2,[[0,'そう。言語参入遷移、言語内の推論、言語退出遷移。三種類の手番でできたゲームなの。……推子、聞いた？'],['brandom','知ってるってば！ 私もそれ使ってるし！','joy']]],
+['意味っていうのは、言葉が指してる対象のことでしょ',1,[[0,'意味は指示じゃなくて機能。ドイツ語の rot は英語の red と同じ働きをする。だから rot は ・red・ なの。ドット引用っていうのよ'],['brandom','出た、ドット引用。メモしとこ']]]]}],
+[5,{place:'屋上',bg:'linear-gradient(#cfe6ff,#a5c9ef)',
+lines:[[1,'屋上。先客がいた。'],['witt','…………'],[0,'井戸さん。あらゆる種類や類似の意識は、言語的な事柄よ。私的言語が無理だってところまでは、同意してくれるわよね。'],['witt','……同意も反対もしない。哲学は何も説明しない。ただ、目の前に並べて見せるだけ。'],[0,'並べるだけじゃ足りないわ。……ねえ、あなたはどう思う？ 哲学は理論を立てるべき？']],
+opts:[['いちばん広い意味での物事が、いちばん広い意味でどうつながっているかを理解したい。そのためには体系が要ると思う',2,[[0,'……それ、私がいちばん好きな一文。言い換えまで完璧','joy'],['witt','……長い','sad']]],
+['見渡しがよくなれば、問題は消えると思う',1,[[0,'井戸さんの肩を持つのね。……まあ、見渡しのいい表現は、私も嫌いじゃないけど'],['witt','……（小さくうなずく）','joy']]],
+['哲学なんて要らないよ。科学で全部わかる',0,[[0,'科学は万物の尺度。それは認める。でも科学的イメージと顕在的イメージを一つの視野に収める仕事は、科学自身はやってくれないの','angry'],['witt','……そこは、私も同じ意見','angry']]]]}]],
+brandom:[
+[3,{place:'生徒会室',bg:'linear-gradient(#e9e4dc,#c7bba8)',
+lines:[[1,'生徒会室に、図書委員の瀬良さんが本を返しにきた。'],['sellars','推子。あなたたちは私の§36ばかり引用して、§41の「科学は万物の尺度」を無視するわよね。左派セラーズ主義者さん。'],[0,'右派よりはいいでしょ。理由の空間をぜんぶ自然科学に流しちゃう人たち。'],[0,'……ねえ、あなたはどっち？ 左派？ 右派？']],
+opts:[['左派。理由の空間こそがセラーズの核心だよ',2,[[0,'だよね！ はい、コミットメントとして記録。……仲間だ','joy'],['sellars','……ふたりして半分しか読まないのね','angry']]],
+['右派。科学は万物の尺度だ',0,[[0,'ええー……。規範を自然科学の語彙で書き尽くせると思ってるの？ 資格、保留ね','angry'],['sellars','……あら、見る目がある','joy']]],
+['セラーズ本人は、両方をひとつの像にしようとしてたんじゃないかな',1,[[0,'……正論。でもそれ、瀬良さんの台詞だよ'],['sellars','ええ。私の台詞よ','joy']]]]}],
+[5,{place:'閉館間際の図書館',bg:'linear-gradient(#2f2a48,#6a5a8a)',
+lines:[[1,'閉館間際の図書館。武蘭さんと真久さんが、同じ『精神現象学』に手を伸ばしていた。'],[0,'真久さん。ヘーゲルは私が読むの。相互承認の話なんだから。'],['mcdowell','あら、私も読むわ。ヘーゲルは、カントを徹底して所与を最後まで追い出した人だもの。'],[0,'それはいいけど、真久さんの「主と奴」の読み方だけは許せない。'],['mcdowell','主と奴の章は、二人の人間の話じゃないのよ。ひとつの自己の内側の、統覚する私と経験的な私の話。'],[0,'……ほら！ ねえ、主と奴って、何人だと思う？']],
+opts:[['二人。承認は、他者がいないと成り立たないから',1,[[0,'正解。……教科書どおりだけどね'],['mcdowell','教科書が正しいとは限らないわ','sad']]],
+['一人。ひとつの自己の中の分裂の話だと思う',0,[[0,'真久さんの異端的読解！ ……裏切り者','angry'],['mcdowell','ふふ。見る目があるわね','joy']]],
+['僕と君で、二人だよ',2,[[0,'……それは承認の話じゃなくて……いや、承認の話か。……帳簿に、なんて書けばいいの','joy'],['mcdowell','あらあら。私はこれで失礼するわね','joy']]]]}]],
+mcdowell:[
+[2,{place:'図書館の窓際',bg:'linear-gradient(#e8eef7,#c3d3ea)',
+lines:[[1,'図書館で、真久さんが井戸さんの隣に座っていた。'],[0,'井戸さん。あなたの§201、みんな前半のパラドックスばかり読んで、後半を読み飛ばすのよね。'],['witt','……解釈ではない、規則の把握。'],[0,'そう。……ねえ、あなたはどう思う？ 規則に従って正しく答えるって、何によって成り立つのかしら。']],
+opts:[['規則は無限に伸びるレールみたいに、あらかじめ全部の答えを決めている',0,[[0,'それは神話よ。目に見えないレールが、心の中に敷かれているわけじゃないの','sad'],['witt','……§218','angry']]],
+['共同体のみんなが一致すること。それ以上の正しさはない',1,[[0,'それだと、みんなが一緒に間違える可能性が消えてしまうわ。……惜しいけど'],['witt','……一致は、意見の一致じゃない。生活形式の一致']]],
+['訓練で身についた慣習の中にいれば、正しさはそのまま見える。レールでも、ただの合意でもなくて',2,[[0,'そう。第二の自然。井戸さん、聞いた？','joy'],['witt','……私は、何も主張していない','joy']]]]}],
+[5,{place:'温室の前',bg:'linear-gradient(#f0f7e9,#c9e6b5)',
+lines:[[1,'温室の前で、瀬良さんが腕を組んで待っていた。'],['sellars','真久さん。概念的なエピソードだけじゃ、なぜそれが赤の経験なのか説明しきれない。だから私は、非概念的な感覚印象を理論的に要請するの。'],[0,'その感覚印象、理由の空間では何の仕事もしないでしょう？ 要らないと思うわ。'],['sellars','要るの。経験が外から導かれていることの条件として。'],[0,'……ねえ、あなたはどう思う？']],
+opts:[['要らないと思う。経験の概念的な内容だけで世界に開かれているなら、それで十分だ',2,[[0,'ありがとう。……瀬良さん、二対一よ','joy'],['sellars','多数決は理由じゃないわ','angry']]],
+['要る。外から何かが入ってこないと、思考が空回りする',0,[[0,'それは概念的な経験でも満たせるの。……あなたまで瀬良さんの側なのね','sad'],['sellars','ほら、見る人は見てる','joy']]],
+['理由の空間では仕事をしないけど、因果の話としては要るのかも',1,[[0,'……それ、ほとんどセラーズ本人の言い方ね'],['sellars','でしょう？','joy']]]]}]],
+witt:[
+[2,{place:'中庭',bg:'linear-gradient(#e4f4e1,#b9dfb2)',
+lines:[[1,'中庭で、瀬良さんが井戸さんに詰め寄っている。'],['sellars','井戸さん。「ここに手がある」って、あなたは知ってるって言える？'],[0,'……知っている、とは言わない。'],['sellars','ほら、また黙る。'],[0,'……（こちらを見る）……あなたは、自分に手があるって「知ってる」？']],
+opts:[['知ってる。証明もできる。ほら、ここに手がある',1,[[0,'……その「知っている」には、使いどころがない。でも、手を見せてくれたのは、嬉しい'],['sellars','ムーアね。素朴だけど嫌いじゃない']]],
+['疑えないけど、それは知識っていうより、疑うことそのものを支えてる蝶番みたいなものだと思う',2,[[0,'……うん。扉が動くには、蝶番が動かないままでいないといけない','joy'],['sellars','……蝶番、ね。私の「一度に全部ではない」と、そんなに違わない気がする']]],
+['手がある確証なんてない。夢かもしれない',0,[[0,'「夢かもしれない」と言うなら、その言葉も夢の中で言われていることになる。……無意味','angry'],['sellars','デカルトに戻るのは禁止よ','angry']]]]}],
+[5,{place:'放課後の教室',bg:'linear-gradient(#fdf0d8,#ecd3a6)',
+lines:[[1,'放課後の教室。武蘭さんが、井戸さんの古いノートを手にはしゃいでいる。'],['brandom','井戸さん、中学のときのノートに「論理定項は代理しない。これが私の根本思想」って書いてある！ そこだけは私と同じ意見だよ！ 論理語彙は何かを表象するんじゃなくて、推論を明示化するの！'],[0,'……明示化、はしない。それは、示される。'],['brandom','えー。'],[0,'……昔の私は、世界は事実の総体だって、言い切ってた。……あなたは、昔の私と今の私、どっちがいい？']],
+opts:[['論考は全部まちがいだったんでしょ？ 今の君がいい',0,[[0,'……全部、ではない。まちがいを見るには、昔の考えを背景にしないと','angry'],['brandom','それは雑すぎるよ','angry']]],
+['前期の君。言い切るところが格好いい',1,[[0,'……あれは梯子。もう登りきった'],['brandom','梯子、私は捨てないで取っておく派だなー']]],
+['昔の考えを書いたのも、それを自分で批判し直したのも君だから、両方込みで君がいい',2,[[0,'……（ノートを、そっと取り返す。耳が赤い）','joy'],['brandom','過去の自分を想起して再構成する、ってことだね！ ヘーゲル的！','joy']]]]}]]
+};
+for(const id in ADD){const h=H.find(x=>x.id===id);for(const [i,sc] of ADD[id])h.scenes.splice(i,0,sc)}
+
+/* ---------- 全員ルート：夏合宿編 ---------- */
+const IDS=['sellars','brandom','mcdowell','witt'];
+H.push({id:'camp',group:true,name:'夏合宿編',kana:'全員ルート',tag:'4人全員と',blurb:'哲学研究会の2泊3日。4人が同時に登場し、誰との距離が縮まるかはあなたの選択しだい。',
+scenes:[
+{place:'合宿へ向かうバス',bg:'linear-gradient(#cfefff,#9fd8f5)',
+lines:[[1,'夏休み。ピッツバーグ学園哲学研究会、2泊3日の夏合宿。'],[1,'バスに乗りこむと、空いている席は4人の隣だけだった。'],['sellars','座席は理由に基づいて決めるべきよ。隣に座る理由を言える人だけが座るの。'],['brandom','先に「隣に座って」ってコミットした人に資格があるよ。はい、私いま言った！'],['mcdowell','どこに座りたいかなんて、見ればわかるでしょう？'],['witt','…………（窓際で、もう外を見ている）']],
+opts:[['瀬良さんの隣。理由は、帰りまでに説明する',{sellars:2},[['sellars','……後払いの正当化？ 普通は認めないけど、今回だけ特別','joy'],['brandom','えー、私のコミットメントは？','sad']]],
+['推子の隣。先にコミットしてたから',{brandom:2},[['brandom','でしょ！ 帳簿どおり！','joy'],['sellars','早い者勝ちが規範なのね……','angry']]],
+['真久さんの隣。なんとなく、そこが空いて見えたから',{mcdowell:2},[['mcdowell','なんとなく、じゃなくて、見えたのよ。それでいいの','joy'],['sellars','なんとなく……','angry']]],
+['黙って井戸さんの隣に座る',{witt:2},[['witt','…………（窓の外を指さす。海が見えた）','joy'],['brandom','無言で座るの、ずるくない？']]]]},
+{place:'合宿所の台所',bg:'linear-gradient(#fff0d6,#ffd29a)',
+lines:[[1,'夕食はカレー。真久さんが作ってくれた。'],['mcdowell','どうぞ。目分量だけど、もう手が覚えてるから。'],['sellars','……このカレー、甘く見える。'],['mcdowell','甘いのよ。見える、じゃなくて。'],['brandom','ちなみにあなた、昨日「辛口派」って言ってたよね。'],['witt','……（もう食べている）'],[1,'一口食べる。確かに甘い。']],
+opts:[['甘いね。でも、おいしい',{mcdowell:2},[['mcdowell','よかった。甘いのが、ちゃんと伝わったのね','joy'],['sellars','……ずるい。素直に言われると反論できない']]],
+['この照明だと判断を保留したい。もう一口食べてから決める',{sellars:2},[['sellars','電灯の下のジョンね。そういう慎重さ、好きよ','joy'],['mcdowell','もう、カレーで電灯の話しないで','sad']]],
+['「辛口派」は撤回します。甘口も食べる雑食派になります',{brandom:2},[['brandom','撤回と修正、受理しました！ 合理的！','joy'],['mcdowell','カレーの感想は……？','sad']]],
+['黙っておかわりする',{witt:2},[['witt','…………（無言で、自分の皿もおかわりに出す）','joy'],['mcdowell','言葉はいらないのね。……嬉しいけど','joy']]]]},
+{place:'夜の雑木林',bg:'linear-gradient(#0f1a24,#2a3b4a)',
+lines:[[1,'肝試し。懐中電灯の先で、白いものがふわりと揺れた。'],['sellars','き、機械の中の幽霊……！','sad'],['brandom','落ち着いて！ あれが幽霊だって主張する資格は、まだ誰にもないよ！'],['mcdowell','幽霊が見えたのか、見えた気がしただけなのか。そのどちらかね。'],['witt','……言語が休暇をとると、ああいうのが出る。'],['sellars','解説はいいから！','angry']],
+opts:[['瀬良さんの手を引いて、走る',{sellars:2},[['sellars','ちょ、ちょっと！ ……べつに怖くなかったから。手は、理由があってつないだだけだから','joy'],['brandom','あー、置いていかれた','sad']]],
+['「近づいて確かめよう。見えたのか、見えた気がしただけか」',{mcdowell:2},[['mcdowell','ええ、行きましょう。世界は、ちゃんと見えるはずだから','joy'],['sellars','なんで平気なのよ……','sad']]],
+['「誰もまだ、あれが幽霊だって正当化してないよ」',{brandom:2},[['brandom','そう！ 主張には責任がともなうの！ 幽霊さんは資格なし！','joy'],['sellars','幽霊に資格を問わないで','angry']]],
+['近づいて、白いものをめくる',{witt:2},[[1,'ただのシーツだった。物干しに、洗濯物が揺れている。'],['witt','……私の。哲学の問題は、こうやって消える','joy'],['sellars','あなたのシーツで、私は……！','angry']]]]},
+{place:'夜の大広間',bg:'linear-gradient(#3a2747,#7a4a6e)',
+lines:[[1,'夜。合宿名物、全員参加の討論会。今年のテーマは「恋は理由の空間にあるか」。'],['sellars','ある。恋も理由の論理空間に位置づけられる。正当化できない恋は、所与の神話よ。'],['brandom','恋は、お互いにコミットメントを帰属しあう実践だよ。「好き」って言ったら、帳簿に載るの。'],['mcdowell','恋人の良さは、育ってきた目には、ただ見えるの。推論なんて挟まなくても。'],['witt','……愛は感情じゃない。愛は試される。痛みは、試されない。'],['sellars','……で、あなたはどう思うの？ 誰の側？']],
+opts:[['瀬良さん。理由を言えない恋は、相手をちゃんと見てないのと同じだと思う',{sellars:2},[['sellars','……でしょう。わかってるじゃない','joy'],['witt','……','sad']]],
+['推子。「好き」は言った瞬間から、二人で引き受ける約束になる',{brandom:2},[['brandom','そう！ 言ったら最後、一生スコアをつけあうの！','joy'],['mcdowell','重いわね……','sad']]],
+['真久さん。好きな人の良さは、理由より先に見えてる',{mcdowell:2},[['mcdowell','ふふ。あなたにも、ちゃんと見えてるのね','joy'],['sellars','理由より先、ね……','angry']]],
+['井戸さん。好きかどうかは、言葉より、これからの時間が示すと思う',{witt:2},[['witt','……（小さく、うなずく）','joy'],['brandom','それ、結局コミットメントの話では……？']]],
+['全員の立場を合わせて、一つの像にしたい',{sellars:1,brandom:1,mcdowell:1,witt:1},[['sellars','立体視？ ……ずるい答え'],['brandom','全員にいい顔するの、スコア的にはマイナスだよ'],['mcdowell','でも、学派ってそういうものかもね','joy'],['witt','……']]]]},
+{place:'海辺の花火大会',bg:'linear-gradient(#1b1840,#5b3a7a)',
+lines:[[1,'最終日の夜。浜辺で花火が上がる。'],[1,'気づくと、4人がそれぞれ、少し離れた場所に立っていた。'],['sellars','……べつに、誰かを待ってるわけじゃないから。'],['brandom','一緒に見るって、誰かコミットしてくれないかなー。'],['mcdowell','花火、きれいね。……隣で見たら、もっときれいに見えるのかしら。'],['witt','…………'],[1,'誰のところへ行く？']],
+opts:[['瀬良さんのところへ',{sellars:3},[['sellars','……理由は？ ……言わなくていい。もう、知ってるから','joy']]],
+['推子のところへ',{brandom:3},[['brandom','来た！ 「一緒に花火を見た」、記録。……来年の分も、予約していい？','joy']]],
+['真久さんのところへ',{mcdowell:3},[['mcdowell','ほら。隣で見ると、ちゃんと、もっときれい','joy']]],
+['井戸さんのところへ',{witt:3},[['witt','…………（何も言わずに、袖をつまむ）','joy']]]]},
+{place:'合宿所の玄関前',bg:'linear-gradient(#fff6e0,#ffe0b8)',
+lines:[[1,'帰る日の朝。みんなで記念写真を撮ることになった。'],['brandom','写真のタイトル、あなたが決めて！ 決めたらコミットメントね。'],['sellars','ちゃんと理由のあるタイトルにしてよ。'],['mcdowell','見たままでいいのよ。'],['witt','……タイトルは、いらない。']],
+opts:[['「理由の論理空間にて」',{sellars:1},[['sellars','……悪くない。アルバムの一枚目にするわ','joy']]],
+['「相互承認」',{brandom:1},[['brandom','いいね！ 全員が全員を承認してる写真！','joy']]],
+['「第二の自然」',{mcdowell:1},[['mcdowell','来年も、自然にここに集まれますように','joy']]],
+['タイトルはつけない',{witt:1},[['witt','……写真が、示しているから','joy']]]],
+after:[[1,'シャッターの音。4人とも、少しだけ笑っていた。']]}
+],
+end:{sellars:['合宿END「帰りのバスで」','帰りのバス。隣で眠っていた瀬良さんが、あなたの肩に頭をあずけたまま、小さく言った。「……寝言は、正当化の対象外だから」'],
+brandom:['合宿END「最後のページ」','手帳の最後のページに、こう書いてあった。「夏合宿。彼と私、相互にコミット。撤回の予定なし」'],
+mcdowell:['合宿END「来年の夏も」','「来年の夏も、ここに来ましょう。考えなくても、足が向くくらいに」 駅のホームで、真久さんはそう笑った。'],
+witt:['合宿END「示されたもの」','合宿所を出るとき、井戸さんが写真を一枚くれた。裏には何も書いていなかった。それで、全部わかった。'],
+school:['学派END「ピッツバーグ学派、解散せず」','帰りのバスで4人に囲まれる。「来年の合宿先、決めて。理由つきで」「決めたらコミットね」「見ればわかるでしょう？」「……」 あなたの夏は、まだ終わらないらしい。'],
+none:['END「理由を与えあう友達」','誰とも特別にはならなかった。でも4人とも、あなたと話すときは少しだけ楽しそうだった。それも、立派な理由のひとつだ。']}});
+
+/* ---------- 後日談（TRUE ENDで解放） ---------- */
+const EP=[
+{id:'ep-sellars',img:'sellars',epi:true,name:'瀬良 理由',sub:'自己修正する営み',
+scenes:[
+{place:'大学のキャンパス',bg:'linear-gradient(#e7f0fb,#bcd3f0)',
+lines:[[1,'卒業から一年。同じ大学に進んだ瀬良さんと、付き合って一年がたった。'],[0,'今日、記念日だけど。……あ、「愛」っていう抽象的対象は存在しないから、念のため。'],[0,'「三角形性」が三角形の上に浮かんでるわけじゃないのと同じ。「愛」は、・愛・の役割を果たす言葉たちについての、メタ言語的な話なの。'],[0,'……どう思う？']],
+opts:[['抽象的対象としての愛はなくても、僕が君を愛してる、っていう事実はちゃんとある',2,[[0,'……そう。名詞にしなくても、動詞で言えばいいの。……いまの、記念日っぽかった','joy']]],
+['どこかのイデア界に、二人の愛がちゃんと存在してるよ',0,[[0,'プラトニズムに逃げないで。一周年早々、存在論で喧嘩したくない','angry']]],
+['名前のない関係でもいいよ',1,[[0,'名前はあるわよ。恋人。……普通名詞だから、ちゃんと使っていいの']]]]},
+{place:'雨の日の喫茶店',bg:'linear-gradient(#d9dfe6,#aab6c4)',
+lines:[[1,'雨。窓際の席で、彼女がノートを開いている。'],[0,'ねえ。「ずっと一緒にいる」っていう文、真だと思う？'],[0,'真理は、正しく主張できること。でも、いまの私たちの概念枠組みで主張できても、それで終わりじゃない。']],
+opts:[['探究を続けた先の、いちばん良い概念枠組みでも主張できるなら、それは真だと思う。そこまで一緒に確かめたい',2,[[0,'……パース的な理想。ずいぶん気の長いプロポーズね。……受けて立つわ','joy']]],
+['未来のことだから、真かどうかはわからないよ',1,[[0,'わからない、で止まらないで。わからないことにも、理由をもって賭けられるのよ']]],
+['君がそう信じてるなら、それが真だよ',0,[[0,'信じれば真になるなら、正当化はいらないじゃない。……優しいけど、それは違う','angry']]]]},
+{place:'帰り道',bg:'linear-gradient(#f9e7d6,#efc6a4)',
+lines:[[1,'帰り道、スマホが鳴った。武蘭さんからだ。'],['brandom','記念日おめでとう！ 帳簿によると、瀬良さんは今日、あなたに手紙を渡す予定にコミットしてるよ！'],[0,'……なんで知ってるのよ。'],[1,'彼女が、少しくしゃくしゃになった封筒を差し出した。'],[0,'あなたを好きな理由、一覧にした。全部、推論に使える形で。']],
+opts:[['読む前にひとつだけ聞いていい？ この一覧、まだ増える？',2,[[0,'増えるわよ。修正もする。一度に全部じゃないけど。……自己修正する営みだもの','joy']]],
+['声に出して読んでいい？',1,[[0,'だめ。……ひとりで読んで。正当化は公共的じゃなきゃいけないけど、これは別']]],
+['理由なんて、もういらないよ',0,[[0,'……いるの、私には。あなたを好きでいることも、理由の空間の中に置いておきたいから','sad']]]],
+after:[[1,'便箋は三枚目の途中で終わっていた。最後の行には、こう書いてあった。'],[0,'（以下、随時追加予定）']]}],
+end:['AFTER END「自己修正する営み」','「来年の記念日には、便箋がもう一枚増えてると思う。……異論は？」 異論は、なかった。']},
+
+{id:'ep-brandom',img:'brandom',epi:true,name:'武蘭 推子',sub:'二人の帳簿',
+scenes:[
+{place:'交換日記',bg:'linear-gradient(#fff3c4,#ffdc8a)',
+lines:[[1,'付き合ってから、武蘭さんと交換日記を始めた。'],[0,'最初のページはあなたが書いて。ただし、私について書くときは気をつけてね。'],[0,'de dicto で書くか de re で書くかで、誰が何にコミットしてるかが変わるから。']],
+opts:[['「武蘭推子について、僕は、彼女が世界一かわいいと言う」',2,[[0,'de re！ 「彼女について」の部分は、あなた自身が引き受けてる。……逃げ道なしだね','joy']]],
+['「僕は『生徒会書記はかわいい』と言った」',1,[[0,'de dicto……。それ、生徒会書記が誰でもいいみたいじゃない']]],
+['「今日は晴れ」',0,[[0,'天気予報じゃないんだから！ 何にもコミットしてない！','angry']]]]},
+{place:'雨の遊園地の入口',bg:'linear-gradient(#cfd8e8,#96a7c4)',
+lines:[[1,'デートの日。土砂降りだった。'],[0,'「もし雨が降ったら、遊園地は中止」。昨日あなたが言ったよね。'],[0,'こういう反事実的な推論ができる人は、もう「必然」や「可能」みたいな様相の語彙を使う力を持ってるんだよ。'],[0,'……で、どうする？']],
+opts:[['雨でも晴れでも、どの可能世界でも、今日は君といる。それだけは必然にしたい',2,[[0,'……様相語彙の使い方として、百点。……ずるい','joy']]],
+['中止にして、家で日記を書こう',1,[[0,'コミットメントは守るんだ。えらい。……ちょっと残念だけど']]],
+['雨なんて降ってないよ',0,[[0,'降ってる！ 目の前の事実と両立しない主張しないで！','angry']]]]},
+{place:'大学の図書館',bg:'linear-gradient(#2f2a48,#6a5a8a)',
+lines:[[1,'図書館で、真久さんと武蘭さんが、また『精神現象学』を挟んで座っていた。'],['mcdowell','推子さん。主と奴の章、やっぱり一人の自己の話だと思うの。'],[0,'……うん。真久さんがそう読む理由は、わかる。わかったうえで、私は二人の話だと思う。'],['mcdowell','あら。……怒らないのね。'],[0,'告白して、赦して、もう一回一緒に読むの。それが承認だから。……ね？'],[1,'彼女がこちらを振り返った。']],
+opts:[['うん。前の推子なら、帳簿に×をつけてたと思う',2,[[0,'今は、つけない。……あなたのおかげで、寛大さの練習ができたから','joy'],['mcdowell','ごちそうさま','joy']]],
+['真久さんの読みのほうが正しいと思う',0,[[0,'……それはそれで、赦すけど！ 記録はする！','angry'],['mcdowell','ふふ']]],
+['二人とも、仲良くなったね',1,[[0,'仲良くはずっとしてるよ。議論してるだけで'],['mcdowell','学派って、そういうものよ','joy']]]],
+after:[[1,'帰り道、彼女が手帳を差し出した。'],[0,'今日から、この帳簿は二人でつけよう。あなたが私に、私があなたにつけるスコア。……「私たち」じゃなくて、「私とあなた」で。','joy']]}],
+end:['AFTER END「二人の帳簿」','手帳の新しいページには、二人の字が交互に並んでいる。いちばん最近の書きこみは、どちらの字か分からないくらい小さかった。「撤回の予定なし」']},
+
+{id:'ep-mcdowell',img:'mcdowell',epi:true,name:'真久 第二',sub:'目が開かれて',
+scenes:[
+{place:'花屋のアルバイト',bg:'linear-gradient(#f4fbe9,#cfe8b0)',
+lines:[[1,'真久さんは、花屋でアルバイトを始めた。'],[0,'今日ね、泣きそうなお客さんが来たの。何も聞かずに白い花を多めに包んだら、ありがとうって。'],[0,'……ねえ。優しさって、規則にできると思う？']],
+opts:[['できないと思う。その場で何がいちばん大事か見えること、それ自体が優しさなんだと思う',2,[[0,'そう。徳は、規則に書き下せない。見えるかどうか、なの。……あなたにも見えてて、嬉しい','joy']]],
+['マニュアルを作れば、誰でも同じことができるよ',0,[[0,'マニュアルの次の頁には、いつも例外があるの。……今日のお客さんは、たぶん載ってない','sad']]],
+['真久さんだから、できたんだよ',1,[[0,'ふふ。……でも、私だけじゃないの。育てば、誰にでも見えるようになるのよ']]]]},
+{place:'夕方の公園',bg:'linear-gradient(#ffc99a,#f59bb0)',
+lines:[[0,'あなたの優しさってね、赤い色みたいなものだと思うの。'],[0,'見る人がいないと現れない。でも、だからって作り物じゃない。'],[0,'……変な言い方かしら？']],
+opts:[['変じゃない。見る側に感受性がいるけど、そこにちゃんとあるもの、なんだね',2,[[0,'ええ。価値は、二次性質みたいに本物なの。……あなたのは、とくに鮮やか','joy']]],
+['優しさなんて、見る人の気分しだいだよ',0,[[0,'気分で赤くなったり青くなったりはしないのよ。……あなたは、ちゃんと優しいの','sad']]],
+['色って、結局は脳の中にあるんじゃない？',1,[[0,'その話は河原でしたわね。……もう一度、夕日を見に行く？']]]]},
+{place:'高校の温室',bg:'linear-gradient(#e9f7ef,#b7e3c8)',
+lines:[[1,'久しぶりに高校の温室に寄ると、瀬良さんがいた。'],['sellars','真久。まだ私の感覚印象、要らないって言ってるの？'],[0,'言ってるわ。……でも、あなたが要ると思う理由は、前よりよくわかる。'],['sellars','……成長したのね。お互いに。'],[0,'ねえ。あなたは、私たちが変わったと思う？']],
+opts:[['変わったと思う。でも、変わる前から、こうなるのが見えてた気がする',2,[[0,'……それ、第二の自然の育ち方そのものよ','joy'],['sellars','見えてた、ね。理由は後から書くのよ','joy']]],
+['変わってないよ。二人とも最初から正しかった',1,[[0,'優しいのね。でも、どちらも少しずつ間違えてたの'],['sellars','私は半分は正しかったわ']]],
+['瀬良さんが折れたんだよ',0,[[0,'そういう話じゃないの','sad'],['sellars','折れてない！','angry']]]],
+after:[[1,'温室を出るとき、彼女が鉢植えをひとつくれた。'],[0,'育ててね。毎日見ていれば、何が要るか、そのうち見えるようになるから','joy']]}],
+end:['AFTER END「目が開かれて」','鉢植えは、春に小さな白い花をつけた。水をやるタイミングは、もう考えなくても分かる。真久さんは「ほらね」と笑った。']},
+
+{id:'ep-witt',img:'witt',epi:true,name:'井戸 言葉',sub:'沈黙のあとで',
+scenes:[
+{place:'帰り道',bg:'linear-gradient(#cde3f7,#a2c4e8)',
+lines:[[1,'井戸さんは、少しずつ話すようになった。'],[0,'……「好き」って言葉。ケーキが好き、猫が好き、あなたが好き。'],[0,'全部に共通する、ひとつの本質って、あると思う？']],
+opts:[['ないと思う。家族の顔が少しずつ似てるみたいに、重なりあう似かたでつながってるだけ',2,[[0,'……家族的類似。……でも、あなたへの「好き」だけ、ちょっと遠い親戚','joy']]],
+['あるよ。好きの本質は、脳内のドーパミンだ',0,[[0,'……考えるな、見よ。……ちゃんと、見て','angry']]],
+['定義してみようか？',1,[[0,'……境界をきっちり引かなくても、使えてる。「ゲーム」だって、そう']]]]},
+{place:'山の上の展望台',bg:'linear-gradient(#0e1330,#3a3170)',
+lines:[[1,'流星群の夜。彼女が、空を見たまま言う。'],[0,'……世界が「どうあるか」じゃない。世界が「ある」こと。それが、不思議。'],[0,'……あなたは、何に驚く？']],
+opts:[['君がいることに、驚いてる',2,[[0,'……それは、語りえない種類の驚き。……でも、いまのは、ぎりぎり語れてた','joy']]],
+['流れ星の数に驚いてる',1,[[0,'……それは、世界がどうあるか、の驚き。……でも、それも悪くない']]],
+['不思議なことなんて、いつか科学が全部説明するよ',0,[[0,'……科学の問いに全部答えが出ても、生の問題には、まだ触れていない','sad']]]]},
+{place:'大学の講義室',bg:'linear-gradient(#f2ece0,#d9c8a8)',
+lines:[[1,'哲学研究会の新歓。井戸さんが前に立った。最前列には、瀬良さんと武蘭さんと真久さん。'],['brandom','井戸さんが発表するの、帳簿上はじめてだよ！'],['sellars','理由をちゃんと言いなさいよ。'],['mcdowell','大丈夫。見ていればわかるわ。'],[0,'…………（こちらを見る）']],
+opts:[['黙って、うなずく',2,[[0,'……今日のテーマは、言語ゲーム。……実演、します','joy'],['sellars','……ちゃんと話してる……','joy']]],
+['「がんばって！」と声に出す',1,[[0,'……（小さく手を振り返す）'],['brandom','声援、記録しました！','joy']]],
+['「代わりに話そうか？」',0,[[0,'……自分で、言う','angry'],['mcdowell','あらあら']]]],
+after:[[1,'発表の最後。彼女はスライドを消して、まっすぐこちらを見た。'],[0,'……好き。','joy'],[0,'……語れた。','joy']]}],
+end:['AFTER END「沈黙のあとで」','講義室に拍手が起きた。いちばん大きな拍手は、最前列の三人からだった。彼女は、梯子なしで壇から降りてきた。']},
+
+{id:'ep-all',group:true,epi:true,name:'可能世界の同窓会',sub:'最終後日談',
+scenes:[
+{place:'高校の同窓会',bg:'linear-gradient(#ffe1ec,#ffb3cc)',
+lines:[[1,'卒業から五年。同窓会の会場で、4人が同じテーブルにいた。'],['brandom','みんな聞いて。私の帳簿によると、彼は高校のとき、私と付き合ってた。'],['sellars','……は？ 私と、よ。理由の一覧もある。'],['mcdowell','おかしいわね。私には、ちゃんと見えてたのよ。彼と温室にいたのが。'],['witt','……私と。'],[1,'4人の視線が、こちらに集まる。']],
+opts:[['それぞれ、別の可能世界の話なんだ',{},[['brandom','様相の話！ 反事実的に言えば「もし彼が私を選んでいたら」……いや、選んでたんだけど！','joy'],['sellars','可能世界を持ち出せば何でも両立すると思わないで','angry']]],
+['全部、本当だよ',{},[['sellars','両立不可能でしょ！ 推子、あなたの得意分野よ','angry'],['brandom','うん、これは明白に両立不可能。スコア的に大事件','angry']]],
+['……（ゲームを何周もしたなんて、言えない）',{},[['witt','……語りえぬものについては、沈黙しなければならない','joy'],['mcdowell','あら。井戸さんには何か見えてるみたい']]]]},
+{place:'二次会のカラオケボックス',bg:'linear-gradient(#3a2747,#7a4a6e)',
+lines:[['mcdowell','でも不思議ね。どの世界の彼も、同じ彼に見えるの。'],['sellars','厳密には、別の世界にいるのは彼の対応者よ。同じ人間がいくつもの世界に住んでるわけじゃない。'],['brandom','えー、「彼」って名前は、どの世界でも同じ人を指す固定指示子でしょ？'],['witt','……「彼」の意味は、使用。……私たちが、どう呼んできたか。'],['sellars','……で、本人はどう思うの？ あなたは、どの世界でも同じあなた？']],
+opts:[['どの世界でも同じ僕だよ。それぞれの世界で、ちゃんと理由があって君たちを好きになった',{},[['sellars','……理由がある、なら許す','joy'],['brandom','固定指示子派の勝ち！','joy']]],
+['対応者かもしれない。でもどの対応者も、たぶん同じくらい本気だった',{},[['mcdowell','ふふ。本気だったのは、見ればわかったわ','joy'],['sellars','対応者理論を受け入れるのね。……見直した','joy']]],
+['どの僕かは、これから君たちがどう呼ぶかで決まる',{},[['witt','……（うなずく）','joy'],['brandom','それって、承認の話でもあるよね！','joy']]]]},
+{place:'帰りの夜道',bg:'linear-gradient(#141a3a,#3b3170)',
+lines:[[1,'帰り道、4人と並んで歩く。'],['sellars','……決めた。どの世界の話かは置いておいて、この世界でのあなたの席を、理由の空間にひとつ作る。'],['brandom','賛成。全員でスコアをつけあうってことで。'],['mcdowell','ここにいるのが、自然になるといいわね。'],['witt','……また、屋上で。'],['sellars','最後に一言どうぞ。理由つきで。']],
+opts:[['理由は、これから全員と一緒に増やしていく',{},[['sellars','……自己修正する営み。合格','joy'],['brandom','コミットメント、受理！','joy'],['mcdowell','そう言うのも、見えてたわ','joy'],['witt','……','joy']]],
+['この世界に来られて、よかった',{},[['mcdowell','私たちも、よ','joy'],['witt','……世界が、あることに','joy'],['sellars','……感傷的すぎ。でも、許す','joy'],['brandom','記録しとくね','joy']]],
+['……（黙って、4人の後ろを歩く）',{},[['witt','……示された','joy'],['brandom','いや、言ってよ！','angry'],['sellars','正当化を放棄しないで','angry'],['mcdowell','ふふ。でも、ちゃんと見えてるわよ','joy']]]]}],
+end:['FINAL END「理由の論理空間、全員分」','五人分の足音が、夜道に重なる。どの可能世界の話だったとしても、この世界には、ちゃんと理由があった。']}
+];
+
 const $=id=>document.getElementById(id);
 const byId=id=>H.find(h=>h.id===id);
-const face=(h,mood)=>{const m=(mood||'').split(' ')[0],f=['joy','sad','angry'].includes(m)?'-'+m:'';return `<img src="img/${h.id}${f}.jpg" alt="${h.name}" class="${mood||''}" width="348" height="368">`};
+const face=(h,mood)=>{const m=(mood||'').split(' ')[0],f=['joy','sad','angry'].includes(m)?'-'+m:'';return `<img src="img/${h.img||h.id}${f}.jpg" alt="${h.name}" class="${mood||''}" width="348" height="368">`};
 const NEG={sellars:'angry',brandom:'angry',mcdowell:'sad',witt:'sad'};
-for(const h of H)for(const m of ['','-joy','-sad','-angry']){const i=new Image();i.src=`img/${h.id}${m}.jpg`}
+const SHORT={sellars:'瀬良',brandom:'武蘭',mcdowell:'真久',witt:'井戸'},INI={sellars:'瀬',brandom:'武',mcdowell:'真',witt:'井'};
+for(const id of IDS)for(const m of ['','-joy','-sad','-angry']){const i=new Image();i.src=`img/${id}${m}.jpg`}
 const show=id=>{for(const s of document.querySelectorAll('.screen'))s.classList.toggle('on',s.id===id);window.scrollTo(0,0)};
 const store={get(){try{return JSON.parse(localStorage.getItem('doki-ends')||'{}')}catch(e){return{}}},set(v){try{localStorage.setItem('doki-ends',JSON.stringify(v))}catch(e){}}};
+const quad=m=>`<div class="quad">${IDS.map(id=>face(byId(id),m)).join('')}</div>`;
 
 function renderCast(){
   const got=store.get();
-  $('cast').innerHTML=H.map((h,i)=>{const g=got[h.id]||[];const n=['good','normal','bad'].filter(k=>g.includes(k)).length;
+  $('cast').innerHTML=H.map((h,i)=>{const g=got[h.id]||[];
+    if(h.group){const all=Object.keys(h.end);return `<button class="card wide" data-i="${i}">${quad('joy')}<i>${h.tag}</i><b>${h.name}</b><small>${h.kana}</small><span>${h.blurb}</span><em>全${h.scenes.length}話　END ${all.filter(k=>g.includes(k)).length}/${all.length}</em></button>`}
+    const n=['good','normal','bad'].filter(k=>g.includes(k)).length;
     return `<button class="card" data-i="${i}">${face(h)}<i>${h.tag}</i><b>${h.name}</b><small>${h.kana}</small><span>${h.blurb}</span><em>全${h.scenes.length}話　END ${n}/3${g.includes('good')?' ♥':''}</em></button>`}).join('');
 }
-renderCast();
-$('cast').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)start(+c.dataset.i)});
+function renderEps(){
+  const got=store.get(),has=(id,k)=>(got[id]||[]).includes(k);
+  $('eps').innerHTML=EP.map((e,i)=>{
+    const open=e.group?IDS.every(id=>has(id,'good')):has(e.img,'good'),done=has(e.id,'after');
+    const pic=e.group?quad(open?'joy':''):face({id:e.img,name:e.name},open?'joy':'');
+    const lock=e.group?'4人全員のTRUE ENDで解放':'TRUE ENDで解放';
+    return `<button class="card${e.group?' wide':''}${open?'':' locked'}" data-i="${i}" ${open?'':'disabled'}>${pic}<i>${e.group?'最終後日談':'後日談'}</i><b>${open?e.sub:'？？？'}</b><small>${e.group?'4人全員':e.name}</small><em>${open?(done?'クリア済み ♥':'解放中・全3話'):lock}</em></button>`}).join('');
+}
+renderCast();renderEps();
+$('cast').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)start(H[+c.dataset.i])});
+$('eps').addEventListener('click',e=>{const c=e.target.closest('.card');if(c&&!c.disabled)start(EP[+c.dataset.i])});
 
 let S=null,typing=null,shown='';
-function start(i){S={h:H[i],sc:0,q:[],score:0,picks:[],wait:false,replied:false};show('game');loadScene()}
+function start(h){S={h,sc:0,q:[],score:0,aff:{sellars:0,brandom:0,mcdowell:0,witt:0},picks:[],wait:false,replied:false,mood:'neutral'};show('game');loadScene()}
 function loadScene(){
   const s=S.h.scenes[S.sc];
   $('bg').style.background=s.bg;$('place').textContent=s.place;
   $('prog').textContent=`第${S.sc+1}話 / 全${S.h.scenes.length}話`;
-  shown='';setFace(S.h,'neutral');meter();
+  shown='';
+  if(S.h.group){const f=s.lines.find(l=>typeof l[0]==='string');if(f)setFace(byId(f[0]),'neutral');else $('sprite').innerHTML=''}
+  else setFace(S.h,'neutral');
+  meter();
   S.q=s.lines.slice();S.wait=false;S.replied=false;$('choices').innerHTML='';advance();
 }
-function meter(){const max=S.h.scenes.length*2,n=Math.round(S.score/max*5);$('meter').textContent='♥'.repeat(n)+'♡'.repeat(5-n)}
-function setFace(h,m){const key=h.id+m;if(shown===key)return;shown=key;$('sprite').innerHTML=face(h,(m||'')+(h===S.h?'':' cameo'))}
-function say(sp,text){
+function meter(){
+  if(S.h.epi){$('meter').classList.remove('gm');$('meter').textContent=S.h.group?'最終後日談':'後日談';return}
+  $('meter').classList.toggle('gm',!!S.h.group);if(S.h.group){$('meter').textContent=IDS.map(id=>INI[id]+'♥'+S.aff[id]).join(' ');return}
+  const max=S.h.scenes.length*2,n=Math.round(S.score/max*5);$('meter').textContent='♥'.repeat(n)+'♡'.repeat(5-n)}
+function setFace(h,m){const key=h.id+m;if(shown===key)return;shown=key;$('sprite').innerHTML=face(h,(m||'')+(h===S.h||S.h.group?'':' cameo'))}
+function say(sp,text,mood){
   const who=$('who');who.classList.remove('c');
-  if(sp===0){who.textContent=S.h.name;if(shown.indexOf(S.h.id)!==0)setFace(S.h,S.mood||'neutral')}
-  else if(typeof sp==='string'){const g=byId(sp);who.textContent=g.name;who.classList.add('c');setFace(g,'neutral')}
+  if(sp===0){who.textContent=S.h.name;setFace(S.h,mood||S.mood||'neutral')}
+  else if(typeof sp==='string'){const g=byId(sp);who.textContent=g.name;if(!S.h.group)who.classList.add('c');setFace(g,mood||'neutral')}
   else who.textContent=sp===2?'あなた':'';
   const el=$('line');clearInterval(typing);el.textContent='';let k=0;el.dataset.full=text;
   typing=setInterval(()=>{el.textContent=text.slice(0,++k);if(k>=text.length){clearInterval(typing);typing=null}},26);
@@ -297,38 +530,60 @@ function say(sp,text){
 function advance(){
   if(typing){clearInterval(typing);typing=null;$('line').textContent=$('line').dataset.full;return}
   if(S.wait)return;
-  if(S.q.length){const [sp,t]=S.q.shift();say(sp,t);if(!S.q.length&&!S.replied)ask();return}
+  if(S.q.length){const [sp,t,m]=S.q.shift();say(sp,t,m);if(!S.q.length&&!S.replied)ask();return}
   if(S.replied){S.sc++;S.mood='neutral';if(S.sc<S.h.scenes.length)loadScene();else ending()}
 }
 function ask(){
   const s=S.h.scenes[S.sc];S.wait=true;$('next').hidden=true;
   $('choices').innerHTML=s.opts.map((o,i)=>`<button data-i="${i}">${o[0]}</button>`).join('');
 }
+function hop(){hearts();const sp=$('sprite');sp.classList.remove('hop');void sp.offsetWidth;sp.classList.add('hop')}
 $('choices').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const s=S.h.scenes[S.sc],o=s.opts[+b.dataset.i];
   $('choices').innerHTML='';$('next').hidden=false;S.wait=false;S.replied=true;
-  S.score+=o[1];S.picks.push({place:s.place,text:o[0],pts:o[1]});meter();
-  S.mood=o[1]===2?'joy':o[1]===0?(o[3]||NEG[S.h.id]):'neutral';shown='';setFace(S.h,S.mood);
-  if(o[1]===2){hearts();const sp=$('sprite');sp.classList.remove('hop');void sp.offsetWidth;sp.classList.add('hop')}
-  S.q=[[2,'「'+o[0]+'」'],[0,o[2]],...(s.after||[])];
+  if(S.h.group){
+    for(const k in o[1])S.aff[k]+=o[1][k];meter();
+    S.q=[[2,'「'+o[0]+'」'],...o[2],...(s.after||[])];
+    advance();if(Object.values(o[1]).some(v=>v>=2))setTimeout(hop,300);return;
+  }
+  S.score+=o[1];meter();
+  S.mood=o[1]===2?'joy':o[1]===0?(o[3]||NEG[S.h.img||S.h.id]):'neutral';
+  const rep=Array.isArray(o[2])?o[2]:[[0,o[2]]];
+  S.q=[[2,'「'+o[0]+'」'],...rep,...(s.after||[])];
   advance();
+  if(o[1]===2)setTimeout(hop,300);
 });
 function hearts(){const st=$('stage');for(let i=0;i<5;i++){const h=document.createElement('span');h.className='heart';h.textContent='♥';h.style.left=(30+Math.random()*40)+'%';h.style.bottom=(20+Math.random()*30)+'%';h.style.animationDelay=(i*.12)+'s';st.appendChild(h);setTimeout(()=>h.remove(),2000)}}
 function ending(){
-  const max=S.h.scenes.length*2,r=S.score/max,k=r>=.8?'good':r>=.5?'normal':'bad',[t,x]=S.h.end[k];
-  const got=store.get();got[S.h.id]=[...new Set([...(got[S.h.id]||[]),k])];store.set(got);renderCast();
-  $('stamp').textContent=k==='good'?'♥ HAPPY END ♥':k==='normal'?'TO BE CONTINUED':'GAME OVER';
-  $('eport').innerHTML=face(S.h,k==='good'?'joy':k==='bad'?'sad':'');
-  $('etitle').textContent=t;$('etext').textContent=x;
-  $('log').textContent=`${S.h.name}の好感度 ${S.score}/${max}　（このヒロインのエンディング ${got[S.h.id].length}/3 解放）`;
+  const got=store.get();let k,t,x,stamp,port,log;
+  if(S.h.epi){
+    k='after';[t,x]=S.h.end;stamp=S.h.group?'♥ FINAL ♥':'AFTER STORY';
+    port=S.h.group?quad('joy'):face(S.h,'joy');log=S.h.group?'最終後日談クリア':S.h.name+'の後日談クリア';
+  }else if(S.h.group){
+    const mx=Math.max(...IDS.map(i=>S.aff[i])),top=IDS.filter(i=>S.aff[i]===mx);
+    k=top.length>1&&mx>=5?'school':top.length===1&&mx>=8?top[0]:'none';
+    [t,x]=S.h.end[k];
+    stamp=k==='school'?'学派 END':k==='none'?'TO BE CONTINUED':'♥ HAPPY END ♥';
+    port=IDS.includes(k)?face(byId(k),'joy'):quad(k==='school'?'joy':'');
+    log=IDS.map(i=>`${SHORT[i]} ${S.aff[i]}`).join('　');
+  }else{
+    const max=S.h.scenes.length*2,r=S.score/max;k=r>=.8?'good':r>=.5?'normal':'bad';[t,x]=S.h.end[k];
+    stamp=k==='good'?'♥ HAPPY END ♥':k==='normal'?'TO BE CONTINUED':'GAME OVER';
+    port=face(S.h,k==='good'?'joy':k==='bad'?'sad':'');
+    log=`${S.h.name}の好感度 ${S.score}/${max}`;
+  }
+  got[S.h.id]=[...new Set([...(got[S.h.id]||[]),k])];store.set(got);renderCast();renderEps();
+  const total=S.h.epi?1:S.h.group?Object.keys(S.h.end).length:3;
+  $('stamp').textContent=stamp;$('eport').innerHTML=port;$('etitle').textContent=t;$('etext').textContent=x;
+  $('log').textContent=`${log}　（エンディング ${got[S.h.id].length}/${total} 解放）`;
   show('end');
 }
 $('stage').addEventListener('click',advance);$('box').addEventListener('click',advance);
 document.addEventListener('keydown',e=>{
   if($('game').classList.contains('on')&&(e.key==='Enter'||e.key===' ')&&!e.target.closest('#choices,.bar')){e.preventDefault();advance()}});
 $('back').addEventListener('click',e=>{e.stopPropagation();clearInterval(typing);show('title')});
-$('retry').addEventListener('click',()=>start(H.indexOf(S.h)));
+$('retry').addEventListener('click',()=>start(S.h));
 $('totitle').addEventListener('click',()=>show('title'));
 }
 </script>
